@@ -1,5 +1,5 @@
 let debug = false;
-let version = "Release 2.0c";
+let version = "Release 2.1";
 
 async function multiliveries() {
   console.log("loading...")
