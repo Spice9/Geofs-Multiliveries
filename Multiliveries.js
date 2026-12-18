@@ -1,213 +1,468 @@
-let debug = !1,
-	version = "Release 2.0c";
-async function multiliveries() {
-	console.log("loading...");
-	let e, i, t = {
-			window: void 0,
-			opened: !1
-		},
-		o = !1,
-		a = 0,
-		n = !1;
-	await fetch("https://raw.githubusercontent.com/Spice9/Geofs-Multiliveries/main/dependencies/liveries.json").then((e => e.json())).then((i => e = i));
-	void 0 === window.localStorage.mlFavorites && (window.localStorage.mlFavorites = []);
-	let s = window.localStorage.mlFavorites.split(","),
-		r = document.createElement("div"),
-		l = document.createElement("i");
+let debug = false;
+let version = "Release 2.0c";
 
-	function c(i, t) {
-		var o = i + 1e3;
-		if (debug && console.log("Livery Change Request as '" + i + "'"), t) n = !0,
-			function(e, i) {
-				let t = new geofs.api.Canvas({
-						width: 500
-					}),
-					o = t.context,
-					a = new Image;
-				a.src = i, a.crossOrigin = "anonymous", a.onload = function() {
-					t.canvas.width = a.width, t.canvas.height = a.height, o.drawImage(a, 0, 0);
-					let n = new Image;
-					n.src = "https://138772948-227015667470610340.preview.editmysite.com/uploads/1/3/8/7/138772948/overlay__1_.png", n.crossOrigin = "anonymous", n.onload = function() {
-						o.globalAlpha = .25;
-						let a = .25 * n.width,
-							s = .25 * n.height;
-						for (let i = -Math.abs(e); i < t.canvas.height; i += s)
-							for (let r = -Math.abs(e); r < t.canvas.width; r += a) o.drawImage(n, r, i, a, s);
-						let r = t.canvas.toDataURL("image/png");
-						if (debug && console.log(r), 4140 != geofs.aircraft.instance.id) geofs.api.setModelTextureFromCanvas(geofs.aircraft.instance.definition.parts[0]["3dmodel"]._model, t, 0);
-						else {
-							if (i.toString().includes("|")) {
-								var l = i.split("|"),
-									c = l[1],
-									d = l[2];
-								geofs.api.changeModelTexture(geofs.aircraft.instance.definition.parts[0]["3dmodel"]._model, c, 2), geofs.api.changeModelTexture(geofs.aircraft.instance.definition.parts[0]["3dmodel"]._model, d, 0), i = l[0]
-							}
-							geofs.api.setModelTextureFromCanvas(geofs.aircraft.instance.definition.parts[0]["3dmodel"]._model, t, 1)
-						}
-					}
-				}
-			}(a, i), debug && console.log("livery changed to " + i);
-		else if (i = e.aircraft[i].livery, n = !1, i.toString().includes("https://")) {
-			if (4140 == geofs.aircraft.instance.id) {
-				if (i.toString().includes("|")) {
-					var s = i.split("|"),
-						r = s[1],
-						l = s[2];
-					geofs.api.changeModelTexture(geofs.aircraft.instance.definition.parts[0]["3dmodel"]._model, r, 2), geofs.api.changeModelTexture(geofs.aircraft.instance.definition.parts[0]["3dmodel"]._model, l, 0), i = s[0]
-				}
-				return void geofs.api.changeModelTexture(geofs.aircraft.instance.definition.parts[0]["3dmodel"]._model, i, 1)
-			}
-			geofs.api.changeModelTexture(geofs.aircraft.instance.definition.parts[0]["3dmodel"]._model, i, 0), debug && console.log("livery changed to " + i)
-		} else geofs.aircraft.instance.loadLivery(i), debug && console.log("livery changed to " + i);
-		geofs.aircraft.instance.liveryId = o
-	}
-	r.id = "mlButton", r.className = "mdl-button mdl-js-button", r.innerText = "Multiliveries ", l.className = "material-icons geofs-ui-bottom-icon", l.innerText = "flight_land", r.appendChild(l), r.addEventListener("click", (function() {
-		if ("object" == typeof t.window && t.window.closed && (t.opened = !1), t.opened) return ui.notification.show("Panel is open in another window"), void(debug && console.log("Duplicate open attempt"));
-		t.window = window.open("https://ariakim-taiyo.github.io/MLUI/", "_blank", "height=1000,width=1500"), setTimeout((function() {
-			t.window.postMessage({
-				type: "favorites",
-				favorites: s
-			}, "*")
-		}), 2e3), t.opened = !0, t.window && !t.window.closed && void 0 !== t.window.closed || (ui.notification.show("Please allow popups on GeoFS"), debug && console.log("No Popup Permission"), t.opened = !1)
-	})), 0 == document.getElementsByClassName("fmc-btn").length ? document.getElementsByClassName("geofs-ui-bottom")[0].appendChild(r) : document.getElementsByClassName("fmc-prog-info")[0].appendChild(r), document.querySelectorAll("[data-aircraft]").forEach((function(i) {
-		e.ids.forEach((function(e) {
-			i.dataset.aircraft.includes(e) && (i.style.background = "linear-gradient(90deg, rgba(0,212,255,1) 0%, rgba(255,255,255,1) 15%, rgba(255,255,255,1) 100%)", i.innerHTML.includes("Multiliveries") || (i.innerHTML = i.innerHTML + " [Multiliveries Frame]"))
-		}))
-	})), window.addEventListener("message", (e => {
-		if (e = e.data, debug && console.log(e), "livery" === e.type && (e.custom ? c(e.livery, !0) : c(e.livery, !1)), "vehicle" === e.type && geofs.aircraft.instance.change(e.definition, null), "invalid" === e.type) return console.log("Invalid client, please use the original code."), void ui.notification.show("Invalid client, please use the original code.");
-		"test" === e.type && t.window.postMessage({
-			type: "answer",
-			payload: multiliveries.toString()
-		}, "*"), "offset" === e.type && (a = e.offset, n && c(e.livery, !0)), "favorites" === e.type && (s = e.favorites, window.localStorage.mlFavorites = s.join())
-	})), geofs.aircraft.Aircraft.prototype.change = function(e, i, o, a) {
-		var n = this;
-		if (e = e || this.aircraftRecord.id, o = this.load(e, this.getCurrentCoordinates(), o, a), isNaN(parseInt(e)) ? n.loadLivery(i) : o.then((function() {
-				n.loadLivery(i)
-			})), void 0 !== t) return isNaN(parseInt(e)) ? (geofs.api.analytics.event("aircraft", "EXTERNAL AIRCRAFT"), o) : (geofs.api.analytics.event("aircraft", geofs.aircraftList[e].name), o)
-	}, geofs.aircraft.Aircraft.prototype.load = function(i, t, a, n) {
-		if (!isNaN(parseInt(i)) || void 0 === e) {
-			o = !1;
-			r = this;
-			var s = geofs.aircraftList[i] && geofs.aircraftList[i].local ? geofs.aircraftList[i].path + "aircraft.json" : "/models/aircraft/load.php";
-			if (void 0 === o) return;
-			return new Promise((function(e, o) {
-				r.id != i || a ? (geofs.doPause(1), r.unloadAircraft(), $.ajax(s, {
-					data: {
-						id: i,
-						kc: geofs.killCache
-					},
-					dataType: "text",
-					success: function(o, s, l) {
-						if ("error" != s) {
-							geofs.aircraftList[i] && geofs.aircraftList[i].local && (o = JSON.stringify({
-								id: i,
-								name: geofs.aircraftList[i].name,
-								fullPath: geofs.aircraftList[i].path,
-								isPremium: !1,
-								isCommunity: !1,
-								definition: btoa(o)
-							}));
-							var c = r.parseRecord(o)
-						}
-						c ? (geofs.aircraftList[i] && !geofs.aircraftList[i].local && (r.fullPath = r.aircraftRecord.fullPath), r.id = i, r.init(c, t, a, n)) : r.loadDefault("Could not load aircraft file"), e()
-					},
-					error: function(e, t, a) {
-						i != geofs.aircraft.default && r.loadDefault("Could not load aircraft file" + a), o()
-					}
-				})) : e()
-			}))
-		}
-		var r;
-		o = !0, (r = this).unloadAircraft();
-		var l = r.parseRecord(JSON.stringify({
-			id: 42069,
-			name: "EXTERNAL AIRCRAFT",
-			fullPath: "EXTERNAL AIRCRAFT",
-			isPremium: 1,
-			isCommunity: !1,
-			definition: i
-		}));
-		setTimeout((function() {
-			r.init(l, t, a, n)
-		}), 1e3)
-	}, geofs.aircraft.Aircraft.prototype.addParts = function(e, i, t, n) {
-		for (geofs.aircraft.instance.parts = {}, t = t || 1, n = 0; n < e.length; n++) {
-			var s = e[n];
-			if (s.include) {
-				var r = geofs.includes[s.include];
-				$.extend(!0, s, r[0]);
-				for (var l = 1; l < r.length; l++) {
-					var c = Object.assign({}, r[l], {
-						parent: s.name
-					});
-					c.name = s.name + c.name, e.push(c)
-				}
-			}
-			if (s.indices && 0 < s.indices) {
-				for (l = 2; l <= s.indices; l++)(c = Object.assign({}, s, {
-					indices: null
-				})).name = s.name + l, c.node += l, e.push(c);
-				s.name += "1", s.node += "1"
-			}
-		}
-		if (void 0 !== a) {
-			for (n = 0; n < e.length; n++) {
-				for ((s = e[n]).points = s.points || {}, s.type = s.type || !1, s.brakesController = s.brakesController || !1, s.animations = s.animations || [], geofs.aircraft.instance.parts[s.name] = s, geofs.aircraft.instance.addOffsets(s, t), s.forceDirection && (s.forceDirection = AXIS_TO_INDEX[s.forceDirection]), s.rotation && (s.rotation = V3.toRadians(s.rotation)), s.modelOnlyRotation && (s.modelOnlyRotation = V3.toRadians(s.modelOnlyRotation)), s.scale = s.scale || [1, 1, 1], s.scale = V3.scale(s.scale, t), s.originalScale = s.scale, 4 > geofs.version && (s.gltf2model = null), (s.model || s.gltf2model) && (r = s.gltf2model ? s.gltf2model.url : s.model.url || s.model, i && "/" != r[0] && !s.include && (r = i + r), o && (r = s.model), l = {
-						shadows: s.shadows ? window[s.shadows] : SHADOWS_ALL,
-						incrementallyLoadTextures: !1
-					}, s.gltf2model && s.gltf2model.shader && (l.customShader = geofs.api.generateShader(s.model.shader, i)), s["3dmodel"] = new geofs.api.Model(r, l), this.models.push(s["3dmodel"]._model), s.renderer && (s.rendererInstance = new instruments.Renderer(s.renderer))), s.light && (s.lightBillboard = new geofs.fx.light(null, s.light, {
-						scale: .2
-					}), geofs.aircraft.instance.lights.push(s)), s.object3d = new Object3D(s), s.suspension && (s.suspension.length ? (s.suspension.origin = [s.collisionPoints[0][0], s.collisionPoints[0][1], s.collisionPoints[0][2] + s.suspension.length], r = s.suspension.length) : (s.suspension.origin = [s.collisionPoints[0][0], s.collisionPoints[0][1], 0], r = -s.collisionPoints[0][2]), s.suspension.restLength = r, "rotation" == s.suspension.motion ? (r = V3.length(s.collisionPoints[0]), r = Math.atan2(s.collisionPoints[0][0] / r, s.collisionPoints[0][2] / r), r = {
-						type: "rotate",
-						axis: s.suspension.axis || "Y",
-						value: s.name + "Suspension",
-						ratio: (0 > r ? r + HALF_PI : r - HALF_PI) * RAD_TO_DEGREES * (s.suspension.ratio || 1)
-					}) : r = {
-						type: "translate",
-						axis: s.suspension.axis || "Z",
-						value: s.name + "Suspension",
-						ratio: s.suspension.ratio || 1
-					}, s.animations.push(r), s.suspension.hardPoint = s.suspension.hardPoint || .5, s.points.suspensionOrigin = V3.dup(s.suspension.origin), geofs.aircraft.instance.suspensions.push(s)), l = 0; l < s.animations.length; l++)(r = s.animations[l]).ratio = r.ratio || 1, r.offset = r.offset || 0, r.currentValue = null, r.delay && (r.ratio /= 1 - Math.abs(r.delay)), "rotate" == r.type && (c = r.method || "rotate", "parent" == r.frame && (c = "rotateParentFrame"), r.rotationMethod = s.object3d[c + r.axis]), "translate" == r.type && (geofs.isArray(r.axis) || (r.axis = AXIS_TO_VECTOR[r.axis]));
-				if ("wheel" == s.type && (s.radius = s.radius || 1, s.arcDegree = s.radius * TWO_PI / 360, s.angularVelocity = 0, geofs.aircraft.instance.wheels.push(s)), "airfoil" == s.type && (s.lift = 0, geofs.aircraft.instance.airfoils.push(s), s.stalls = s.stalls || !1, s.stallIncidence = s.stallIncidence || 12, s.zeroLiftIncidence = s.zeroLiftIncidence || 16, s.aspectRatio = s.aspectRatio || DEFAULT_AIRFOIL_ASPECT_RATIO, s.aspectRatioCoefficient = s.aspectRatio / s.aspectRatio + 2), "engine" == s.type && (s.rpm = 0, geofs.aircraft.instance.definition.originalInertia = geofs.aircraft.instance.definition.engineInertia, geofs.aircraft.instance.engines.push(s), s.contrail && (s.contrailEmitter = new geofs.fx.ParticleEmitter({
-						off: !0,
-						anchor: s.points.contrailAnchor,
-						duration: 1e10,
-						rate: .05,
-						life: 4e4,
-						easing: "easeOutQuart",
-						startScale: .01,
-						endScale: .01,
-						randomizeStartScale: .02,
-						randomizeEndScale: .15,
-						startOpacity: .1,
-						endOpacity: 1e-5,
-						startRotation: "random",
-						texture: "whitesmoke"
-					}))), "balloon" == s.type && (s.temperature = s.initialTemperature || 0, s.coolingSpeed = s.coolingSpeed || 0, geofs.aircraft.instance.balloons.push(s)), s.collisionPoints) {
-					for (r = s.collisionPoints, l = geofs.aircraft.instance.definition.contactProperties[s.contactType || s.type], c = 0; c < r.length; c++) r[c].part = s, r[c].contactProperties = l, geofs.aircraft.instance.collisionPoints.push(r[c]);
-					s.volume || s.buoyancy || (s.volume = "airfoil" == s.type ? this.definition.mass / (400 * r.length) : .1, s.area = s.area || 0), s.dragVector = s.dragVector || [1, 1, 1], s.dragVector = V3.scale(s.dragVector, 1 / r.length)
-				}
-				s.volume && (s.buoyancy = WATER_DENSITY * GRAVITY * s.volume), s.controller && (geofs.aircraft.instance.controllers[s.controller.name] = s.controller)
-			}
-			for (n = 0; n < e.length; n++) "root" != (s = e[n]).name && (s.parent || (s.parent = "root"), geofs.aircraft.instance.parts[s.parent].object3d.addChild(s.object3d)), s.node && (s.object3d.setModel(s.object3d.findModelInAncestry()), s.manipulator && ("string" == typeof(i = s.manipulator) && (i = geofs.aircraft.instance.aircraftRecord.isCommunity ? null : geofs.utils.getFunctionFromString(i)), i && (geofs.aircraft.instance.manipulators[s.node] = i, controls.addNodeClickHandler(s.node, (function(e) {
-				controls.manipulator = geofs.aircraft.instance.manipulators[e], controls.mouse.down = 4
-			})))))
-		}
-	};
-	setInterval((function() {
-		Object.values(multiplayer.visibleUsers).forEach((function(i) {
-			if (i.lastUpdate.st.lv > 1e3) {
-				var t = e.aircraft[i.lastUpdate.st.lv - 1e3].mptx;
-				4140 == i.aircraft ? geofs.api.changeModelTexture(i.model._model, t, 1) : geofs.api.changeModelTexture(i.model._model, t, 0)
-			}
-		}))
-	}), 1e3);
-	console.log("Loaded!"), console.log("Version: " + version), await fetch("https://raw.githubusercontent.com/Spice9/Geofs-Multiliveries/main/dependencies/contributors.txt").then((e => e.json())).then((e => i = e));
-	var d = "";
-	setTimeout((function() {
-		console.log("Code by Spice9 and AriakimTaiyo, livery contributions by:"), i.forEach((function(e) {
-			"" === d ? d += e : d = i[i.length - 1] === e ? d + ", and " + e : d + ", " + e
-		})), console.log(d)
-	}), 1e3)
+async function multiliveries() {
+  console.log("loading...")
+  let mlUI = {
+    "window": undefined,
+    "opened": false
+  };
+  let externalAircraft = false;
+  let watermarkOffset = 0;
+  let livObj;
+  let contributors;
+  let overlayEnabled = false;
+  await fetch("https://raw.githubusercontent.com/Spice9/Geofs-Multiliveries/main/dependencies/liveries.json")
+    .then(res => res.json())
+    .then(data => livObj = data);
+
+  let updateMultiplayer = function() {
+    Object.values(multiplayer.visibleUsers).forEach(function(e) {
+        if (e.lastUpdate.st.lv > 1000) {
+          var liv = livObj.aircraft[e.lastUpdate.st.lv - 1000].mptx;
+          if (e.aircraft == 4140) {
+            geofs.api.changeModelTexture(e.model._model, liv, 1);
+          } else {
+            geofs.api.changeModelTexture(e.model._model, liv, 0);
+          }
+        }
+    })
+  };
+  if (typeof window.localStorage.mlFavorites === "undefined") {
+    window.localStorage.mlFavorites = [];
+  }
+  let favorites = window.localStorage.mlFavorites.split(",");
+  let currentPanelOrigin = "https://ariakim-taiyo.github.io/MLUI/";
+  let mlButton = document.createElement("div");
+  let mlIcon = document.createElement("i");
+  mlButton.id = "mlButton";
+  mlButton.className = "mdl-button mdl-js-button";
+  mlButton.innerText = "Multiliveries ";
+  mlIcon.className = "material-icons geofs-ui-bottom-icon";
+  mlIcon.innerText = "flight_land";
+  mlButton.appendChild(mlIcon);
+  mlButton.addEventListener("click", function() {
+    if (typeof mlUI.window === "object") { if (mlUI.window.closed) { mlUI.opened = false; } }
+    if (mlUI.opened) {
+      ui.notification.show("Panel is open in another window");
+      if (debug) console.log("Duplicate open attempt");
+      return;
+    }
+    mlUI.window = window.open(currentPanelOrigin, "_blank", "height=1000,width=1500");
+    setTimeout(function(){
+      mlUI.window.postMessage(
+        {
+          "type": "favorites",
+          "favorites": favorites
+        },
+        "*"
+      )
+    }, 2000)
+    mlUI.opened = true;
+    if (!mlUI.window || mlUI.window.closed || typeof mlUI.window.closed == 'undefined') {
+      ui.notification.show("Please allow popups on GeoFS");
+      if (debug) console.log("No Popup Permission");
+      mlUI.opened = false;
+    }
+  });
+  if (document.getElementsByClassName("fmc-btn").length == 0) {
+    document.getElementsByClassName("geofs-ui-bottom")[0].appendChild(mlButton);
+  } else {
+    document.getElementsByClassName("fmc-prog-info")[0].appendChild(mlButton);
+  }
+
+  document.querySelectorAll('[data-aircraft]').forEach(function(aircraft) {
+    livObj.ids.forEach(function(id) {
+      if (aircraft.dataset.aircraft.includes(id)) {
+        aircraft.style.background = "linear-gradient(90deg, rgba(0,212,255,1) 0%, rgba(255,255,255,1) 15%, rgba(255,255,255,1) 100%)"
+        if (!aircraft.innerHTML.includes("Multiliveries")) aircraft.innerHTML = aircraft.innerHTML + " [Multiliveries Frame]";
+      }
+    })
+  })
+
+  window.addEventListener('message', (e) => {
+    e = e.data;
+    if (debug) console.log(e);
+    if (e.type === "livery") {
+      if (e.custom) {
+        changeLivery(e.livery, true);
+      } else {
+        changeLivery(e.livery, false);
+      }
+    }
+    if (e.type === "vehicle") {
+      geofs.aircraft.instance.change(e.definition, null);
+    }
+    if (e.type === "invalid") {
+      console.log("Invalid client, please use the original code.");
+      ui.notification.show("Invalid client, please use the original code.");
+      return;
+    }
+    if (e.type === "test") {
+      mlUI.window.postMessage(
+        {
+          "type": "answer",
+          "payload": (multiliveries.toString())
+        },
+        "*"
+      )
+    }
+    if (e.type === "offset") {
+      watermarkOffset = e.offset;
+      if (overlayEnabled) {
+        changeLivery(e.livery, true);
+      }
+    }
+    if (e.type === "favorites") {
+      favorites = e.favorites;
+      window.localStorage.mlFavorites = favorites.join();
+    }
+  });
+
+
+  geofs.aircraft.Aircraft.prototype.change = function(a, b, c, d) {
+    var e = this;
+    a = a || this.aircraftRecord.id;
+    c = this.load(a, this.getCurrentCoordinates(), c, d);
+    if (isNaN(parseInt(a))) {
+      e.loadLivery(b)
+    } else {
+      c.then(function() {
+        e.loadLivery(b)
+      });
+    }
+    if (typeof mlUI === "undefined") return;
+    if (isNaN(parseInt(a))) {
+      geofs.api.analytics.event("aircraft", "EXTERNAL AIRCRAFT");
+      return c
+    } else {
+      geofs.api.analytics.event("aircraft", geofs.aircraftList[a].name);
+      return c
+    }
+  };
+
+  geofs.aircraft.Aircraft.prototype.load = function(a, b, c, d) {
+    if (isNaN(parseInt(a)) && typeof livObj !== "undefined") {
+      externalAircraft = true;
+      var e = this;
+      e.unloadAircraft();
+      var x = e.parseRecord(JSON.stringify({
+        id: 42069,
+        name: "EXTERNAL AIRCRAFT",
+        fullPath: "EXTERNAL AIRCRAFT",
+        isPremium: 1,
+        isCommunity: !1,
+        definition: a
+      }));
+      setTimeout(function() { e.init(x, b, c, d); }, 1000)
+    } else {
+      externalAircraft = false;
+      var e = this
+        , f = geofs.aircraftList[a] && geofs.aircraftList[a].local ? geofs.aircraftList[a].path + "aircraft.json" : "/models/aircraft/load.php";
+      if (typeof externalAircraft === "undefined") return;
+      return new Promise(function(g, k) {
+        e.id != a || c ? (geofs.doPause(1),
+          e.unloadAircraft(),
+          $.ajax(f, {
+            data: {
+              id: a,
+              kc: geofs.killCache
+            },
+            dataType: "text",
+            success: function(m, p, n) {
+              if ("error" != p) {
+                geofs.aircraftList[a] && geofs.aircraftList[a].local && (m = JSON.stringify({
+                  id: a,
+                  name: geofs.aircraftList[a].name,
+                  fullPath: geofs.aircraftList[a].path,
+                  isPremium: !1,
+                  isCommunity: !1,
+                  definition: btoa(m)
+                }));
+                var x = e.parseRecord(m)
+              }
+              //geofs.aircraft.instance.llaLocation = lastLla;
+              x ? (geofs.aircraftList[a] && !geofs.aircraftList[a].local && (e.fullPath = e.aircraftRecord.fullPath),
+                e.id = a,
+                e.init(x, b, c, d)) : e.loadDefault("Could not load aircraft file");
+              g()
+            },
+            error: function(m, p, n) {
+              a != geofs.aircraft.default && e.loadDefault("Could not load aircraft file" + n);
+              k()
+            }
+          })) : g()
+      }
+      )
+    }
+  };
+
+  geofs.aircraft.Aircraft.prototype.addParts = function(a, b, c, d) {
+    geofs.aircraft.instance.parts = {};
+    c = c || 1;
+    for (d = 0; d < a.length; d++) {
+      var e = a[d];
+      if (e.include) {
+        var f = geofs.includes[e.include];
+        $.extend(!0, e, f[0]);
+        for (var g = 1; g < f.length; g++) {
+          var k = Object.assign({}, f[g], {
+            parent: e.name
+          });
+          k.name = e.name + k.name;
+          a.push(k)
+        }
+      }
+      if (e.indices && 0 < e.indices) {
+        for (g = 2; g <= e.indices; g++)
+          k = Object.assign({}, e, {
+            indices: null
+          }),
+            k.name = e.name + g,
+            k.node += g,
+            a.push(k);
+        e.name += "1";
+        e.node += "1"
+      }
+    }
+    if (typeof watermarkOffset === "undefined") return;
+    for (d = 0; d < a.length; d++) {
+      e = a[d];
+      e.points = e.points || {};
+      e.type = e.type || !1;
+      e.brakesController = e.brakesController || !1;
+      e.animations = e.animations || [];
+      geofs.aircraft.instance.parts[e.name] = e;
+      geofs.aircraft.instance.addOffsets(e, c);
+      e.forceDirection && (e.forceDirection = AXIS_TO_INDEX[e.forceDirection]);
+      e.rotation && (e.rotation = V3.toRadians(e.rotation));
+      e.modelOnlyRotation && (e.modelOnlyRotation = V3.toRadians(e.modelOnlyRotation));
+      e.scale = e.scale || [1, 1, 1];
+      e.scale = V3.scale(e.scale, c);
+      e.originalScale = e.scale;
+      4 > geofs.version && (e.gltf2model = null);
+      if (e.model || e.gltf2model)
+        f = e.gltf2model ? e.gltf2model.url : e.model.url || e.model,
+          b && "/" != f[0] && !e.include && (f = b + f),
+          externalAircraft ? f = e.model : f = f,
+          g = {
+            shadows: e.shadows ? window[e.shadows] : SHADOWS_ALL,
+            incrementallyLoadTextures: !1
+          },
+          e.gltf2model && e.gltf2model.shader && (g.customShader = geofs.api.generateShader(e.model.shader, b)),
+          e["3dmodel"] = new geofs.api.Model(f, g),
+          this.models.push(e["3dmodel"]._model),
+          e.renderer && (e.rendererInstance = new instruments.Renderer(e.renderer));
+      e.light && (e.lightBillboard = new geofs.fx.light(null, e.light, {
+        scale: .2
+      }),
+        geofs.aircraft.instance.lights.push(e));
+      e.object3d = new Object3D(e);
+      e.suspension && (e.suspension.length ? (e.suspension.origin = [e.collisionPoints[0][0], e.collisionPoints[0][1], e.collisionPoints[0][2] + e.suspension.length],
+        f = e.suspension.length) : (e.suspension.origin = [e.collisionPoints[0][0], e.collisionPoints[0][1], 0],
+          f = -e.collisionPoints[0][2]),
+        e.suspension.restLength = f,
+        "rotation" == e.suspension.motion ? (f = V3.length(e.collisionPoints[0]),
+          f = Math.atan2(e.collisionPoints[0][0] / f, e.collisionPoints[0][2] / f),
+          f = {
+            type: "rotate",
+            axis: e.suspension.axis || "Y",
+            value: e.name + "Suspension",
+            ratio: (0 > f ? f + HALF_PI : f - HALF_PI) * RAD_TO_DEGREES * (e.suspension.ratio || 1)
+          }) : f = {
+            type: "translate",
+            axis: e.suspension.axis || "Z",
+            value: e.name + "Suspension",
+            ratio: e.suspension.ratio || 1
+          },
+        e.animations.push(f),
+        e.suspension.hardPoint = e.suspension.hardPoint || .5,
+        e.points.suspensionOrigin = V3.dup(e.suspension.origin),
+        geofs.aircraft.instance.suspensions.push(e));
+      for (g = 0; g < e.animations.length; g++)
+        f = e.animations[g],
+          f.ratio = f.ratio || 1,
+          f.offset = f.offset || 0,
+          f.currentValue = null,
+          f.delay && (f.ratio /= 1 - Math.abs(f.delay)),
+          "rotate" == f.type && (k = f.method || "rotate",
+            "parent" == f.frame && (k = "rotateParentFrame"),
+            f.rotationMethod = e.object3d[k + f.axis]),
+          "translate" == f.type && (geofs.isArray(f.axis) || (f.axis = AXIS_TO_VECTOR[f.axis]));
+      "wheel" == e.type && (e.radius = e.radius || 1,
+        e.arcDegree = e.radius * TWO_PI / 360,
+        e.angularVelocity = 0,
+        geofs.aircraft.instance.wheels.push(e));
+      "airfoil" == e.type && (e.lift = 0,
+        geofs.aircraft.instance.airfoils.push(e),
+        e.stalls = e.stalls || !1,
+        e.stallIncidence = e.stallIncidence || 12,
+        e.zeroLiftIncidence = e.zeroLiftIncidence || 16,
+        e.aspectRatio = e.aspectRatio || DEFAULT_AIRFOIL_ASPECT_RATIO,
+        e.aspectRatioCoefficient = e.aspectRatio / e.aspectRatio + 2);
+      "engine" == e.type && (e.rpm = 0,
+        geofs.aircraft.instance.definition.originalInertia = geofs.aircraft.instance.definition.engineInertia,
+        geofs.aircraft.instance.engines.push(e),
+        e.contrail && (e.contrailEmitter = new geofs.fx.ParticleEmitter({
+          off: !0,
+          anchor: e.points.contrailAnchor,
+          duration: 1E10,
+          rate: .05,
+          life: 4E4,
+          easing: "easeOutQuart",
+          startScale: .01,
+          endScale: .01,
+          randomizeStartScale: .02,
+          randomizeEndScale: .15,
+          startOpacity: .1,
+          endOpacity: 1E-5,
+          startRotation: "random",
+          texture: "whitesmoke"
+        })));
+      "balloon" == e.type && (e.temperature = e.initialTemperature || 0,
+        e.coolingSpeed = e.coolingSpeed || 0,
+        geofs.aircraft.instance.balloons.push(e));
+      if (e.collisionPoints) {
+        f = e.collisionPoints;
+        g = geofs.aircraft.instance.definition.contactProperties[e.contactType || e.type];
+        for (k = 0; k < f.length; k++)
+          f[k].part = e,
+            f[k].contactProperties = g,
+            geofs.aircraft.instance.collisionPoints.push(f[k]);
+        e.volume || e.buoyancy || (e.volume = "airfoil" == e.type ? this.definition.mass / (400 * f.length) : .1,
+          e.area = e.area || 0);
+        e.dragVector = e.dragVector || [1, 1, 1];
+        e.dragVector = V3.scale(e.dragVector, 1 / f.length)
+      }
+      e.volume && (e.buoyancy = WATER_DENSITY * GRAVITY * e.volume);
+      e.controller && (geofs.aircraft.instance.controllers[e.controller.name] = e.controller)
+    }
+    for (d = 0; d < a.length; d++)
+      e = a[d],
+        "root" != e.name && (e.parent || (e.parent = "root"),
+          geofs.aircraft.instance.parts[e.parent].object3d.addChild(e.object3d)),
+        e.node && (e.object3d.setModel(e.object3d.findModelInAncestry()),
+          e.manipulator && (b = e.manipulator,
+            "string" === typeof b && (b = geofs.aircraft.instance.aircraftRecord.isCommunity ? null : geofs.utils.getFunctionFromString(b)),
+            b && (geofs.aircraft.instance.manipulators[e.node] = b,
+              controls.addNodeClickHandler(e.node, function(m) {
+                controls.manipulator = geofs.aircraft.instance.manipulators[m];
+                controls.mouse.down = 4
+              }))))
+  };
+
+
+  function texWatermark(offset, texture) {
+    var watermarkURL = "https://138772948-227015667470610340.preview.editmysite.com/uploads/1/3/8/7/138772948/overlay__1_.png";
+
+    // Create a canvas element
+    let canvas = new geofs.api.Canvas({
+      width: 500
+    });
+    let ctx = canvas.context;
+
+    // Apply the image data from `texture` to the canvas
+    let img = new Image();
+    img.src = texture;
+    img.crossOrigin = 'anonymous'; // Ensure cross-origin compatibility
+    img.onload = function() {
+      canvas.canvas.width = img.width;
+      canvas.canvas.height = img.height;
+      ctx.drawImage(img, 0, 0);
+
+      // Apply the image data from the watermarkURL on top of the existing image
+      /*let watermarkImg = new Image();
+      watermarkImg.src = watermarkURL;
+      watermarkImg.crossOrigin = 'anonymous'; // Ensure cross-origin compatibility
+      watermarkImg.onload = function() {
+        ctx.globalAlpha = 0.25; // Set opacity
+        let watermarkWidth = watermarkImg.width * 0.25; // Make watermark 75% smaller
+        let watermarkHeight = watermarkImg.height * 0.25;
+        for (let y = -Math.abs(offset); y < canvas.canvas.height; y += watermarkHeight) {
+          for (let x = -Math.abs(offset); x < canvas.canvas.width; x += watermarkWidth) {
+            ctx.drawImage(watermarkImg, x, y, watermarkWidth, watermarkHeight); // Apply offset
+          }
+        }*/
+        let dataURI = canvas.canvas.toDataURL('image/png');
+        if (debug) console.log(dataURI);
+        if (geofs.aircraft.instance.id == 4140) {
+          if (texture.toString().includes("|")) {
+            var sL = texture.split("|");
+            var composite = sL[1];
+            var normal = sL[2];
+            geofs.api.changeModelTexture(geofs.aircraft.instance.definition.parts[0]["3dmodel"]._model, composite, 2);
+            geofs.api.changeModelTexture(geofs.aircraft.instance.definition.parts[0]["3dmodel"]._model, normal, 0);
+            texture = sL[0];
+          }
+          geofs.api.setModelTextureFromCanvas(geofs.aircraft.instance.definition.parts[0]["3dmodel"]._model, canvas, 1);
+          return;
+        }
+        geofs.api.setModelTextureFromCanvas(geofs.aircraft.instance.definition.parts[0]["3dmodel"]._model, canvas, 0);
+      };
+    };
+  }
+
+  function changeLivery(livery, custom) {
+    var livId = livery + 1000;
+    if (debug) console.log("Livery Change Request as " + "'" + livery + "'");
+    if (custom) {
+      overlayEnabled = true;
+      //geofs.fx.expOverlay.update();
+      texWatermark(watermarkOffset, livery);
+      if (debug) console.log("livery changed to " + livery);
+    } else {
+      var la = livObj.aircraft;
+      livery = la[livery].livery;
+      overlayEnabled = false;
+      //geofs.fx.expOverlay.update();
+      if (livery.toString().includes("https://")) {
+        if (geofs.aircraft.instance.id == 4140) {
+          if (livery.toString().includes("|")) {
+            var sL = livery.split("|");
+            var composite = sL[1];
+            var normal = sL[2];
+            geofs.api.changeModelTexture(geofs.aircraft.instance.definition.parts[0]["3dmodel"]._model, composite, 2);
+            geofs.api.changeModelTexture(geofs.aircraft.instance.definition.parts[0]["3dmodel"]._model, normal, 0);
+            livery = sL[0];
+          }
+          geofs.api.changeModelTexture(geofs.aircraft.instance.definition.parts[0]["3dmodel"]._model, livery, 1);
+          return;
+        }
+        geofs.api.changeModelTexture(geofs.aircraft.instance.definition.parts[0]["3dmodel"]._model, livery, 0);
+        if (debug) console.log("livery changed to " + livery);
+      } else {
+        geofs.aircraft.instance.loadLivery(livery);
+        if (debug) console.log("livery changed to " + livery);
+      }
+    }
+    geofs.aircraft.instance.liveryId = livId;
+  }
+
+  let mpRefresh = setInterval(function() {
+    updateMultiplayer();
+  }, 1000)
+  console.log("Loaded!");
+  console.log("Version: " + version);
+  await fetch("https://raw.githubusercontent.com/Spice9/Geofs-Multiliveries/main/dependencies/contributors.txt")
+  .then(res => res.json())
+   .then(data => contributors = data)
+  var message = '';
+  setTimeout(function(){
+    console.log("Code by Spice9 and AriakimTaiyo, livery contributions by:");
+  contributors.forEach(function(e){
+    if (message === "") {
+      message = message + e
+    } else {
+      if (contributors[contributors.length - 1] === e) {
+        message = message + ", and " + e;
+      } else {
+        message = message + ", " + e
+      }
+    }
+  })
+  console.log(message)
+  }, 1000)
+  //end of ml function-
 }
+
 multiliveries();
