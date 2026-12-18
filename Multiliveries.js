@@ -371,11 +371,11 @@ async function multiliveries() {
       ctx.drawImage(img, 0, 0);
 
       // Apply the image data from the watermarkURL on top of the existing image
-      /*let watermarkImg = new Image();
+      let watermarkImg = new Image();
       watermarkImg.src = watermarkURL;
       watermarkImg.crossOrigin = 'anonymous'; // Ensure cross-origin compatibility
       watermarkImg.onload = function() {
-        ctx.globalAlpha = 0.25; // Set opacity
+        /*ctx.globalAlpha = 0.25; // Set opacity
         let watermarkWidth = watermarkImg.width * 0.25; // Make watermark 75% smaller
         let watermarkHeight = watermarkImg.height * 0.25;
         for (let y = -Math.abs(offset); y < canvas.canvas.height; y += watermarkHeight) {
